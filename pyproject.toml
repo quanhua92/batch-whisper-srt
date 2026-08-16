@@ -1,0 +1,14 @@
+[project]
+name = "batch-whisper-srt"
+version = "0.1.0"
+description = "Fast, GPU-accelerated batch audio & video subtitle (.srt) generator with auto-resume, VAD, and transcript merging powered by faster-whisper."
+readme = "README.md"
+authors = [
+    { name = "quanhua92" }
+]
+urls = { Repository = "https://github.com/quanhua92/batch-whisper-srt" }
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "faster-whisper>=1.2.1",
+    "tqdm>=4.70.0",
+]
