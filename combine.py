@@ -10,14 +10,17 @@ Usage:
     uv run combine.py --output all_transcripts.txt
 """
 
-import re
 import argparse
+import re
 from pathlib import Path
 
 
 def natural_sort_key(path: Path):
     """Sort paths numerically/naturally (e.g., '1.', '2.', ... '10.')."""
-    return [int(text) if text.isdigit() else text.lower() for text in re.split(r"(\d+)", str(path))]
+    return [
+        int(text) if text.isdigit() else text.lower()
+        for text in re.split(r"(\d+)", str(path))
+    ]
 
 
 def parse_srt(srt_content: str, fmt: str) -> str:
@@ -72,7 +75,7 @@ def main():
         "-o",
         type=str,
         default="combined_transcripts.txt",
-        help="Output .txt file name in root directory (default: 'combined_transcripts.txt')."
+        help="Output .txt file name in root directory (default: 'combined_transcripts.txt').",
     )
     parser.add_argument(
         "--format",
@@ -80,7 +83,7 @@ def main():
         type=str,
         choices=["clean", "plain", "raw"],
         default="clean",
-        help="Format: 'clean' (readable text with [HH:MM:SS] markers), 'plain' (pure text for LLM/RAG), 'raw' (raw SRT blocks)."
+        help="Format: 'clean' (readable text with [HH:MM:SS] markers), 'plain' (pure text for LLM/RAG), 'raw' (raw SRT blocks).",
     )
     parser.add_argument(
         "--dir",
@@ -88,14 +91,17 @@ def main():
         "-d",
         type=str,
         default=".",
-        help="Root directory to search (default: current directory)."
+        help="Root directory to search (default: current directory).",
     )
 
     args = parser.parse_args()
     root_path = Path(args.dir).resolve()
     output_file = root_path / args.output
 
-    srt_files = sorted(list(root_path.rglob("*.srt")), key=natural_sort_key)
+    srt_files = sorted(
+        list(root_path.rglob("*.srt")) + list(root_path.rglob("*.vtt")),
+        key=natural_sort_key,
+    )
 
     if not srt_files:
         print(f"No .srt files found in {root_path}")
@@ -144,7 +150,9 @@ def main():
     print(f"  Total Files Merged    : {len(srt_files)}")
     print(f"  Total Words           : ~{total_words:,}")
     print(f"  Total Characters      : ~{total_chars:,}")
-    print(f"  Output Size           : {output_file.stat().st_size / (1024 * 1024):.2f} MB")
+    print(
+        f"  Output Size           : {output_file.stat().st_size / (1024 * 1024):.2f} MB"
+    )
     print("=" * 70)
 
 
